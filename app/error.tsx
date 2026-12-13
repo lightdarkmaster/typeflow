@@ -7,7 +7,7 @@ export default function Error({
   reset: () => void;
 }) {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-6 text-foreground">
+    <div className="flex min-h-[100dvh] items-center justify-center bg-background px-6 text-foreground">
       <div className="max-w-md text-center">
         <p className="text-sm uppercase tracking-[0.2em] text-muted-2">Something went wrong</p>
         <h1 className="mt-3 text-2xl font-semibold">The typing test hit an error</h1>

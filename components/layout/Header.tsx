@@ -14,21 +14,19 @@ export const Header = memo(function Header({ onOpenSettings, onRestart, theme, o
   const [aboutOpen, setAboutOpen] = useState(false);
 
   return (
-    <header className="mx-auto flex w-full max-w-6xl items-center justify-between px-4 py-5 sm:px-6 lg:px-8">
-      <div className="flex items-center gap-6">
+    <header className="relative mx-auto flex w-full max-w-6xl items-center justify-between gap-3 px-4 py-4 sm:px-6 sm:py-5 lg:px-8">
+      <div className="flex min-w-0 items-center gap-3 sm:gap-6">
         <button
           onClick={onRestart}
-          className="group flex items-center gap-2.5 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
+          className="group flex min-w-0 items-center gap-2 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-accent/60 sm:gap-2.5"
           aria-label="TypeFlow home"
         >
-          <div className="flex h-8 w-8 items-center justify-center rounded-md bg-accent/15 text-accent transition-colors group-hover:bg-accent/20">
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-accent/15 text-accent transition-colors group-hover:bg-accent/20">
             <Keyboard className="h-4 w-4" />
           </div>
-          <div className="flex items-baseline gap-1">
-            <span className="text-lg font-semibold tracking-tight text-foreground">
-              type<span className="text-accent">flow</span>
-            </span>
-          </div>
+          <span className="truncate text-base font-semibold tracking-tight text-foreground sm:text-lg">
+            type<span className="text-accent">flow</span>
+          </span>
         </button>
 
         <nav className="hidden items-center gap-1 sm:flex">
@@ -48,7 +46,7 @@ export const Header = memo(function Header({ onOpenSettings, onRestart, theme, o
               about
             </button>
             {aboutOpen && (
-              <div className="absolute left-0 top-full z-30 mt-2 w-72 rounded-xl border border-border bg-background-elevated p-4 shadow-lg">
+              <div className="absolute left-0 top-full z-30 mt-2 w-72 max-w-[calc(100vw-2rem)] rounded-xl border border-border bg-background-elevated p-4 shadow-lg">
                 <div className="flex items-start justify-between gap-3">
                   <div>
                     <p className="text-sm font-medium text-foreground">About TypeFlow</p>
@@ -78,6 +76,16 @@ export const Header = memo(function Header({ onOpenSettings, onRestart, theme, o
         </div>
 
         <button
+          onClick={() => setAboutOpen((v) => !v)}
+          className="inline-flex h-9 w-9 items-center justify-center rounded-md text-muted transition-colors hover:bg-surface hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 sm:hidden"
+          aria-label="About TypeFlow"
+          title="About"
+          aria-expanded={aboutOpen}
+        >
+          <span className="text-sm font-medium">i</span>
+        </button>
+
+        <button
           onClick={onRestart}
           className="inline-flex h-9 w-9 items-center justify-center rounded-md text-muted transition-colors hover:bg-surface hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
           aria-label="Restart test"
@@ -104,6 +112,20 @@ export const Header = memo(function Header({ onOpenSettings, onRestart, theme, o
           <Settings className="h-[18px] w-[18px]" />
         </button>
       </div>
+
+      {aboutOpen && (
+        <div className="absolute left-4 right-4 top-[72px] z-30 rounded-xl border border-border bg-background-elevated p-4 shadow-lg sm:hidden">
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <p className="text-sm font-medium text-foreground">About TypeFlow</p>
+              <p className="mt-2 text-sm leading-6 text-muted">
+                A minimalist typing test built for focus. Measure your speed, accuracy, and consistency with every run.
+              </p>
+            </div>
+            <button onClick={() => setAboutOpen(false)} className="rounded p-1 text-muted hover:text-foreground" aria-label="Close about">×</button>
+          </div>
+        </div>
+      )}
     </header>
   );
 });

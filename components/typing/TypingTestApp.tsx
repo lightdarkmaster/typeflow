@@ -188,7 +188,7 @@ export function TypingTestApp() {
   return (
     <MotionConfig reducedMotion="user">
     <div
-      className="flex min-h-screen flex-col"
+      className="flex min-h-[100dvh] flex-col"
       onClick={() => {
         if (!settingsOpen) focusTyping();
       }}
