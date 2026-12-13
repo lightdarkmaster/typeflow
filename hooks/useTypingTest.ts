@@ -302,20 +302,32 @@ export function useTypingTest(initialConfig: TestConfig = DEFAULT_CONFIG): UseTy
     }
   }, []);
 
-  // Timer tick
+  // Timer tick (1Hz). Elapsed time is computed from timestamps; keystrokes also update elapsed.
   useEffect(() => {
     if (state.status !== "running") return;
     const id = window.setInterval(() => {
       dispatch({ type: "TICK", now: Date.now() });
-    }, 250); // 4Hz for smooth countdown; elapsed is computed from timestamps
+    }, 1000);
     return () => window.clearInterval(id);
   }, [state.status]);
 
-  // Also do an immediate tick on mount of running state to avoid 250ms delay
+  // Immediate tick when running starts.
   useEffect(() => {
     if (state.status === "running") {
       dispatch({ type: "TICK", now: Date.now() });
     }
+  }, [state.status]);
+
+  // Catch up when tab becomes visible again (intervals may be throttled in background).
+  useEffect(() => {
+    if (state.status !== "running") return;
+    const onVisibility = () => {
+      if (document.visibilityState === "visible") {
+        dispatch({ type: "TICK", now: Date.now() });
+      }
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => document.removeEventListener("visibilitychange", onVisibility);
   }, [state.status]);
 
   const restart = useCallback(() => {

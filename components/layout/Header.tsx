@@ -1,6 +1,6 @@
 ﻿"use client";
 
-import { useState } from "react";
+import { memo, useState } from "react";
 import { Keyboard, RotateCcw, Settings, Sun, Moon, Keyboard as KeyboardIcon } from "lucide-react";
 
 interface HeaderProps {
@@ -10,7 +10,7 @@ interface HeaderProps {
   onToggleTheme: () => void;
 }
 
-export function Header({ onOpenSettings, onRestart, theme, onToggleTheme }: HeaderProps) {
+export const Header = memo(function Header({ onOpenSettings, onRestart, theme, onToggleTheme }: HeaderProps) {
   const [aboutOpen, setAboutOpen] = useState(false);
 
   return (
@@ -106,4 +106,4 @@ export function Header({ onOpenSettings, onRestart, theme, onToggleTheme }: Head
       </div>
     </header>
   );
-}
+});

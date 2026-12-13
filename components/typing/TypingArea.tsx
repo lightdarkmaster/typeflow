@@ -1,6 +1,6 @@
 ﻿"use client";
 
-import { useEffect, useLayoutEffect, useRef } from "react";
+import { memo, useEffect, useLayoutEffect, useRef } from "react";
 import type { CaretStyle, TestStatus, WordState } from "@/types/typing";
 
 interface TypingAreaProps {
@@ -29,6 +29,70 @@ const widthClasses: Record<TypingAreaProps["typingWidth"], string> = {
   wide: "max-w-6xl",
 };
 
+interface WordViewProps {
+  word: WordState;
+  isCurrent: boolean;
+  isCompleted: boolean;
+  highlightIncorrect: boolean;
+  activeCharRef: React.RefObject<HTMLSpanElement | null>;
+}
+
+const WordView = memo(function WordView({
+  word,
+  isCurrent,
+  isCompleted,
+  highlightIncorrect,
+  activeCharRef,
+}: WordViewProps) {
+  const typed = word.typed;
+  const chars = word.text;
+  const extraChars = typed.length > chars.length ? typed.slice(chars.length) : "";
+
+  return (
+    <div className="flex whitespace-nowrap" data-word-index>
+      {Array.from(chars).map((char, charIndex) => {
+        const typedChar = typed[charIndex];
+        let colorClass = "text-muted-2/70";
+        if (typedChar !== undefined) {
+          colorClass =
+            typedChar === char
+              ? "text-correct"
+              : highlightIncorrect
+                ? "text-incorrect"
+                : "text-correct/70";
+        }
+        const isCaretHere = isCurrent && !isCompleted && typed.length === charIndex;
+        const isWrong = typedChar !== undefined && typedChar !== char;
+
+        return (
+          <span
+            key={charIndex}
+            ref={isCaretHere ? activeCharRef : null}
+            className={[
+              "relative inline-block",
+              colorClass,
+              isWrong && highlightIncorrect ? "underline decoration-incorrect/50 underline-offset-[4px]" : "",
+            ].join(" ")}
+          >
+            {char}
+          </span>
+        );
+      })}
+
+      {extraChars.length > 0 &&
+        Array.from(extraChars).map((ch, i) => (
+          <span key={`e-${i}`} className="relative inline-block text-incorrect/90">
+            {ch}
+          </span>
+        ))}
+
+      {isCurrent && !isCompleted && typed.length >= chars.length && (
+        <span ref={activeCharRef} className="inline-block w-0 overflow-hidden" aria-hidden="true" />
+      )}
+    </div>
+  );
+});
+
 export function TypingArea({
   words,
   currentWordIndex,
@@ -48,14 +112,12 @@ export function TypingArea({
   const inputRef = useRef<HTMLInputElement>(null);
   const lineShiftRef = useRef(0);
 
-  // Focus the hidden input when test is active/idle
   useEffect(() => {
     if (status !== "completed") {
       inputRef.current?.focus({ preventScroll: true });
     }
   }, [status, currentWordIndex]);
 
-  // Expose focus via the containerRef (used by parent)
   useEffect(() => {
     const el = containerRef.current;
     if (!el) return;
@@ -66,6 +128,7 @@ export function TypingArea({
 
   const activeWord = words[currentWordIndex];
   const activeTypedLen = activeWord?.typed.length ?? 0;
+  const isCompleted = status === "completed";
 
   useLayoutEffect(() => {
     const viewport = wordsViewportRef.current;
@@ -79,7 +142,7 @@ export function TypingArea({
     }
 
     const target = activeCharRef.current;
-    if (!target) {
+    if (!target || !caret) {
       if (caret) {
         caret.style.left = "0px";
         caret.style.top = "4px";
@@ -91,24 +154,16 @@ export function TypingArea({
 
     const innerRect = inner.getBoundingClientRect();
     const targetRect = target.getBoundingClientRect();
-
     const caretLeft = targetRect.left - innerRect.left;
     const top = targetRect.top - innerRect.top;
     const height = targetRect.height || 32;
+    const width = caretStyle === "line" ? 2 : Math.max(10, targetRect.width || 14);
 
-    let width = 2;
-    if (caretStyle === "block" || caretStyle === "underline") {
-      width = Math.max(10, targetRect.width || 14);
-    }
+    caret.style.left = `${caretLeft}px`;
+    caret.style.top = `${caretStyle === "underline" ? top + height - 2 : top + 2}px`;
+    caret.style.height = `${caretStyle === "underline" ? 2 : Math.max(0, height - 4)}px`;
+    caret.style.width = `${width}px`;
 
-    if (caret) {
-      caret.style.left = `${caretLeft}px`;
-      caret.style.top = `${caretStyle === "underline" ? top + height - 2 : top + 2}px`;
-      caret.style.height = `${caretStyle === "underline" ? 2 : Math.max(0, height - 4)}px`;
-      caret.style.width = `${caretStyle === "line" ? 2 : width}px`;
-    }
-
-    // Auto-scroll: keep active line in view (~3 lines)
     const lineHeight = height || 40;
     const currentShift = status === "idle" && currentWordIndex === 0 ? 0 : lineShiftRef.current;
     const targetTopInViewport = top + currentShift;
@@ -124,17 +179,12 @@ export function TypingArea({
     }
     if (nextShift !== currentShift) {
       lineShiftRef.current = nextShift;
-      inner.style.transform = `translateY(${nextShift}px)`;
-    } else {
-      inner.style.transform = `translateY(${currentShift}px)`;
     }
+    inner.style.transform = `translateY(${nextShift}px)`;
   }, [words, currentWordIndex, activeTypedLen, status, caretStyle, activeWord, fontSize, typingWidth, fontFamily]);
 
-  // Re-measure on resize
   useEffect(() => {
     const onResize = () => {
-      // Force a reflow measurement by toggling a no-op style read; layout effect deps will handle on next render.
-      // Simpler: dispatch a small state-free remeasure by directly updating caret position.
       const viewport = wordsViewportRef.current;
       const inner = wordsInnerRef.current;
       const caret = caretRef.current;
@@ -142,10 +192,9 @@ export function TypingArea({
       if (!viewport || !inner || !caret || !target) return;
       const innerRect = inner.getBoundingClientRect();
       const targetRect = target.getBoundingClientRect();
-      const caretLeft = targetRect.left - innerRect.left;
+      caret.style.left = `${targetRect.left - innerRect.left}px`;
       const top = targetRect.top - innerRect.top;
       const height = targetRect.height || 32;
-      caret.style.left = `${caretLeft}px`;
       caret.style.top = `${caretStyle === "underline" ? top + height - 2 : top + 2}px`;
       caret.style.height = `${caretStyle === "underline" ? 2 : Math.max(0, height - 4)}px`;
       caret.style.width = `${caretStyle === "line" ? 2 : Math.max(10, targetRect.width || 14)}px`;
@@ -154,18 +203,8 @@ export function TypingArea({
     return () => window.removeEventListener("resize", onResize);
   }, [caretStyle]);
 
-  const handleAreaClick = () => {
-    inputRef.current?.focus({ preventScroll: true });
-  };
-
   return (
-    <div
-      className={[
-        "relative mx-auto w-full",
-        widthClasses[typingWidth],
-      ].join(" ")}
-      onClick={handleAreaClick}
-    >
+    <div className={["relative mx-auto w-full", widthClasses[typingWidth]].join(" ")} onClick={() => inputRef.current?.focus({ preventScroll: true })}>
       <input
         ref={inputRef}
         data-typing-input="true"
@@ -176,22 +215,12 @@ export function TypingArea({
         spellCheck={false}
         aria-label="Typing input"
         onInput={(e) => {
-          // Keep input empty; actual typing is handled by keydown.
           e.currentTarget.value = "";
         }}
       />
 
-      <div
-        ref={containerRef}
-        tabIndex={-1}
-        className="relative outline-none"
-        aria-label="Typing test area"
-      >
-        <div
-          ref={wordsViewportRef}
-          className="relative overflow-hidden"
-          style={{ height: "calc(3.2em * 3)" }}
-        >
+      <div ref={containerRef} tabIndex={-1} className="relative outline-none" aria-label="Typing test area">
+        <div ref={wordsViewportRef} className="relative overflow-hidden" style={{ height: "calc(3.2em * 3)" }}>
           <div
             ref={wordsInnerRef}
             className={[
@@ -202,8 +231,7 @@ export function TypingArea({
             ].join(" ")}
             style={{ transform: "translateY(0px)" }}
           >
-            {/* Caret */}
-            {status !== "completed" && (
+            {!isCompleted && (
               <div
                 ref={caretRef}
                 aria-hidden="true"
@@ -215,60 +243,20 @@ export function TypingArea({
                   caretStyle === "underline" ? "border-b-2 border-caret bg-transparent" : "",
                   status === "idle" ? "caret-blink" : "",
                 ].join(" ")}
-                style={{
-                  left: 0,
-                  top: 2,
-                  height: "1.4em",
-                  width: caretStyle === "line" ? 2 : 12,
-                  borderRadius: caretStyle === "block" ? 2 : 1,
-                }}
+                style={{ left: 0, top: 2, height: "1.4em", width: caretStyle === "line" ? 2 : 12, borderRadius: caretStyle === "block" ? 2 : 1 }}
               />
             )}
 
-            {words.map((word, wordIndex) => {
-              const isCurrent = wordIndex === currentWordIndex;
-              const typed = word.typed;
-              const chars = word.text.split("");
-              const extraChars = typed.length > chars.length ? typed.slice(chars.length).split("") : [];
-
-              return (
-                <div key={word.id} className="flex whitespace-nowrap" data-word-index={wordIndex}>
-                  {chars.map((char, charIndex) => {
-                    const typedChar = typed[charIndex];
-                    let colorClass = "text-muted-2/70";
-                    if (typedChar !== undefined) {
-                      colorClass = typedChar === char ? "text-correct" : (highlightIncorrect ? "text-incorrect" : "text-correct/70");
-                    }
-                    const isCaretHere = isCurrent && status !== "completed" && typed.length === charIndex;
-                    const isWrong = typedChar !== undefined && typedChar !== char;
-
-                    return (
-                      <span
-                        key={charIndex}
-                        ref={isCaretHere ? activeCharRef : null}
-                        className={[
-                          "relative inline-block",
-                          colorClass,
-                          isWrong && highlightIncorrect ? "underline decoration-incorrect/50 underline-offset-[4px]" : "",
-                        ].join(" ")}
-                      >
-                        {char}
-                      </span>
-                    );
-                  })}
-
-                  {extraChars.map((ch, i) => (
-                    <span key={`extra-${i}`} className="relative inline-block text-incorrect/90">
-                      {ch}
-                    </span>
-                  ))}
-
-                  {isCurrent && status !== "completed" && typed.length >= chars.length && (
-                    <span ref={activeCharRef} className="inline-block w-0 overflow-hidden" aria-hidden="true" />
-                  )}
-                </div>
-              );
-            })}
+            {words.map((word, index) => (
+              <WordView
+                key={word.id}
+                word={word}
+                isCurrent={index === currentWordIndex}
+                isCompleted={isCompleted}
+                highlightIncorrect={highlightIncorrect}
+                activeCharRef={activeCharRef}
+              />
+            ))}
           </div>
         </div>
 

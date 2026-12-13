@@ -1,7 +1,7 @@
 ﻿"use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, MotionConfig, motion } from "framer-motion";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { TypingToolbar } from "@/components/typing/TypingToolbar";
@@ -172,10 +172,21 @@ export function TypingTestApp() {
     setSettings(updater);
   }, []);
 
+  const handleToggleTheme = useCallback(() => {
+    setSettings((s) => ({
+      ...s,
+      appearance: {
+        ...s.appearance,
+        theme: s.appearance.theme === "dark" ? "light" : "dark",
+      },
+    }));
+  }, []);
+
   const isFinished = state.status === "completed";
   const isRunning = state.status === "running";
 
   return (
+    <MotionConfig reducedMotion="user">
     <div
       className="flex min-h-screen flex-col"
       onClick={() => {
@@ -186,15 +197,7 @@ export function TypingTestApp() {
         onOpenSettings={handleOpenSettings}
         onRestart={handleRestart}
         theme={settings.appearance.theme}
-        onToggleTheme={() =>
-          updateSettings((s) => ({
-            ...s,
-            appearance: {
-              ...s.appearance,
-              theme: s.appearance.theme === "dark" ? "light" : "dark",
-            },
-          }))
-        }
+        onToggleTheme={handleToggleTheme}
       />
 
       <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col px-4 pb-8 pt-4 sm:px-6 lg:px-8">
@@ -296,5 +299,6 @@ export function TypingTestApp() {
         onResetDefaults={() => setSettings(DEFAULT_SETTINGS)}
       />
     </div>
+    </MotionConfig>
   );
 }

@@ -1,5 +1,7 @@
 ﻿"use client";
 
+import { memo } from "react";
+
 import { Clock, Type, Hash, AtSign, Shuffle, BookOpen, Sparkles } from "lucide-react";
 import type { TestConfig, TimeDuration, WordCount, WordCategory } from "@/types/typing";
 
@@ -53,7 +55,7 @@ function ToolbarButton({
   );
 }
 
-export function TypingToolbar({ config, onChange, disabled = false, visible = true }: TypingToolbarProps) {
+export const TypingToolbar = memo(function TypingToolbar({ config, onChange, disabled = false, visible = true }: TypingToolbarProps) {
   return (
     <div
       className={[
@@ -130,4 +132,5 @@ export function TypingToolbar({ config, onChange, disabled = false, visible = tr
       </div>
     </div>
   );
-}
+});
+

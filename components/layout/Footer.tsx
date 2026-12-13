@@ -1,10 +1,12 @@
 ﻿"use client";
 
+import { memo } from "react";
+
 interface FooterProps {
   showShortcutHint?: boolean;
 }
 
-export function Footer({ showShortcutHint = true }: FooterProps) {
+export const Footer = memo(function Footer({ showShortcutHint = true }: FooterProps) {
   return (
     <footer className="mx-auto flex w-full max-w-6xl flex-col items-center justify-between gap-3 px-4 pb-6 pt-2 text-xs text-muted-2 sm:flex-row sm:px-6 lg:px-8">
       <div className="flex items-center gap-4">
@@ -32,4 +34,4 @@ export function Footer({ showShortcutHint = true }: FooterProps) {
       </div>
     </footer>
   );
-}
+});

@@ -1,5 +1,7 @@
 ﻿"use client";
 
+import { memo } from "react";
+
 import type { TestStatus, TypingStats, TestMode } from "@/types/typing";
 
 interface LiveStatsProps {
@@ -11,7 +13,7 @@ interface LiveStatsProps {
   showAccuracy: boolean;
 }
 
-export function LiveStats({ stats, timeLeft, mode, status, showWpm, showAccuracy }: LiveStatsProps) {
+export const LiveStats = memo(function LiveStats({ stats, timeLeft, mode, status, showWpm, showAccuracy }: LiveStatsProps) {
   const seconds = Math.ceil(timeLeft);
   const isLow = mode === "time" && status === "running" && seconds <= 5;
   const isWarning = mode === "time" && status === "running" && seconds <= 10;
@@ -65,4 +67,6 @@ export function LiveStats({ stats, timeLeft, mode, status, showWpm, showAccuracy
       </div>
     </div>
   );
-}
+});
+
+
