@@ -26,7 +26,7 @@ function Row({
   children: React.ReactNode;
 }) {
   return (
-    <div className="flex flex-col gap-3 py-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
+    <div className="flex items-start justify-between gap-4 py-3">
       <div className="min-w-0">
         <p className="text-sm text-foreground/90">{label}</p>
         {description && <p className="mt-1 text-xs leading-5 text-muted">{description}</p>}
@@ -117,9 +117,9 @@ export function SettingsDialog({ open, onOpenChange, settings, onChange, onReset
   const { appearance, behavior, defaults } = settings;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center p-0 sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-label="Settings">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="Settings">
       <div className="absolute inset-0 bg-black/45 backdrop-blur-[2px]" onClick={() => onOpenChange(false)} />
-      <div className="relative z-10 flex max-h-[92dvh] w-full max-w-2xl flex-col overflow-hidden rounded-t-2xl border border-border bg-background-elevated shadow-2xl sm:max-h-[85vh] sm:rounded-2xl">
+      <div className="relative z-10 flex max-h-[85vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-border bg-background-elevated shadow-2xl">
         <div className="flex items-center justify-between border-b border-border px-5 py-4">
           <div>
             <h2 className="text-lg font-semibold text-foreground">Settings</h2>
@@ -162,7 +162,7 @@ export function SettingsDialog({ open, onOpenChange, settings, onChange, onReset
               </Row>
 
               <Row label="Accent color" description="Used for highlights, caret, and key actions.">
-                <div className="flex flex-wrap items-center gap-2">
+                <div className="flex items-center gap-2">
                   {["#e2b714", "#d4a72c", "#7dd3a8", "#8ab4f8", "#f0a3a3", "#c9a7ff"].map((color) => (
                     <button
                       key={color}

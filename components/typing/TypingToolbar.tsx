@@ -44,7 +44,7 @@ function ToolbarButton({
       disabled={disabled}
       title={title}
       className={[
-        "inline-flex items-center gap-1.5 rounded-md px-2.5 py-2 text-[13px] transition-colors duration-150 sm:py-1.5",
+        "inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-[13px] transition-colors duration-150",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60",
         "disabled:pointer-events-none disabled:opacity-40",
         active ? "text-accent" : "text-muted hover:text-foreground",

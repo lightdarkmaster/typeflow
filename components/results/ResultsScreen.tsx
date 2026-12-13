@@ -166,14 +166,14 @@ export function ResultsScreen({ stats, config, onRestart, onRepeatSame, onChange
           >
             test complete
           </motion.p>
-          <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:gap-10">
+          <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:gap-10">
             <motion.div
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.3, ease: "easeOut" }}
             >
               <p className="text-[11px] uppercase tracking-[0.2em] text-muted-2">wpm</p>
-              <p className="mt-2 font-mono text-6xl font-medium leading-none tracking-tight text-accent sm:text-8xl">
+              <p className="mt-2 font-mono text-7xl font-medium leading-none tracking-tight text-accent sm:text-8xl">
                 {Math.round(stats.wpm)}
               </p>
             </motion.div>
@@ -184,8 +184,8 @@ export function ResultsScreen({ stats, config, onRestart, onRepeatSame, onChange
               transition={{ duration: 0.3, delay: 0.05, ease: "easeOut" }}
             >
               <p className="text-[11px] uppercase tracking-[0.2em] text-muted-2">accuracy</p>
-              <p className="mt-2 font-mono text-4xl font-medium leading-none tracking-tight text-foreground/90 sm:text-6xl">
-                {Math.round(stats.accuracy)}<span className="text-2xl text-muted sm:text-3xl">%</span>
+              <p className="mt-2 font-mono text-5xl font-medium leading-none tracking-tight text-foreground/90 sm:text-6xl">
+                {Math.round(stats.accuracy)}<span className="text-3xl text-muted">%</span>
               </p>
             </motion.div>
           </div>
@@ -335,7 +335,7 @@ export function ResultsScreen({ stats, config, onRestart, onRepeatSame, onChange
         )}
         <button
           onClick={onRestart}
-          className="inline-flex items-center gap-2 rounded-md px-3 py-2 text-sm text-muted transition-colors hover:bg-surface hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 sm:ml-auto"
+          className="ml-auto inline-flex items-center gap-2 rounded-md px-3 py-2 text-sm text-muted transition-colors hover:bg-surface hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
         >
           <ArrowLeft className="h-4 w-4" />
           Back to test

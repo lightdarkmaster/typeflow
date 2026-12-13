@@ -208,13 +208,11 @@ export function TypingArea({
       <input
         ref={inputRef}
         data-typing-input="true"
-        className="absolute left-0 top-0 z-0 h-px w-px opacity-0"
-        style={{ fontSize: "16px" }}
+        className="pointer-events-none absolute left-0 top-0 z-0 h-1 w-1 opacity-0"
         autoCapitalize="off"
         autoComplete="off"
         autoCorrect="off"
         spellCheck={false}
-        inputMode="text"
         aria-label="Typing input"
         onInput={(e) => {
           e.currentTarget.value = "";
