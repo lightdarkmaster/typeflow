@@ -1,36 +1,101 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+﻿# TypeFlow
+
+TypeFlow is a minimalist, keyboard-first typing test website built with Next.js. It lets you practice typing with randomized words, track speed and accuracy in real time, and view a clean results summary after each test.
+
+> Inspired by the typing experience of [Monkeytype](https://monkeytype.com/). TypeFlow is not affiliated with or endorsed by Monkeytype.
+
+## Features
+
+- **Typing test modes**
+  - Time mode: 10, 15, 30, 60, 120 seconds
+  - Word mode: 10, 25, 50, 100 words
+- **Word categories**
+  - Common English, Advanced English, Random, Numbers, Punctuation, Mixed
+- **Real-time stats**
+  - WPM, accuracy, correct/incorrect characters, elapsed time
+- **Results screen**
+  - Final WPM, raw WPM, accuracy, consistency, character breakdown, WPM-over-time chart
+- **Customization (session-only)**
+  - Dark/light theme, accent color
+  - Font family/size, typing width, caret style
+  - Live WPM/accuracy toggles, punctuation/numbers options, backspace toggle
+- **Keyboard-first UX**
+  - Start typing to begin
+  - `Esc` to reset
+  - `Tab + Enter` to restart
+  - `Enter` to start a new test from results
+- **Responsive UI**
+  - Optimized layouts for desktop, tablet, and mobile screens
+
+## Tech Stack
+
+- [Next.js](https://nextjs.org/) (App Router)
+- [React](https://react.dev/) + [TypeScript](https://www.typescriptlang.org/)
+- [Tailwind CSS](https://tailwindcss.com/)
+- [Framer Motion](https://www.framer.com/motion/) (subtle UI animations)
+- [Lucide React](https://lucide.dev/) (icons)
 
 ## Getting Started
 
-First, run the development server:
+### Prerequisites
+
+- Node.js 20+ (recommended)
+- npm
+
+### Install
+
+```bash
+npm install
+```
+
+### Run the development server
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000) in your browser.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Available Scripts
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm run dev      # Start local development server
+npm run build    # Create a production build
+npm run start    # Run the production server
+npm run lint     # Run ESLint
+npm run test     # Run unit tests (Vitest)
+```
 
-## Learn More
+## Project Structure
 
-To learn more about Next.js, take a look at the following resources:
+```text
+app/                  # Next.js App Router entry (layout, page, global styles)
+components/
+  layout/             # Header/Footer
+  typing/             # Typing test UI and orchestration
+  results/            # Results screen
+  settings/           # Settings dialog
+hooks/                # Typing test state/timer/input hook
+lib/                  # Word generation and stat calculations
+types/                # Shared TypeScript types
+tests/                # Unit tests (Vitest)
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Notes
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- **No persistence:** test progress, results, and settings are stored in React state only.
+- **No backend/auth/database:** the app runs entirely on the frontend.
+- Refreshing the page resets the current test and settings.
 
-## Deploy on Vercel
+## Deployment
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+You can deploy this app like any standard Next.js project (for example, on [Vercel](https://vercel.com/)).
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```bash
+npm run build
+npm run start
+```
+
+## License
+
+This project is for personal/educational use unless you add a license.
